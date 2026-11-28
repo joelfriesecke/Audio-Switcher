@@ -1,0 +1,95 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Loupedeck.AudioSwitcherPlugin</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <AllowedReferenceRelatedFileExtensions>.pdb</AllowedReferenceRelatedFileExtensions>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <NuGetAuditMode>direct</NuGetAuditMode>
+
+    <PluginShortName>AudioSwitcher</PluginShortName>
+    <RepositoryRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../../'))</RepositoryRoot>
+    <PluginOutputRoot>$(RepositoryRoot)bin/$(Configuration)/</PluginOutputRoot>
+    <OutputPath>$(PluginOutputRoot)bin/</OutputPath>
+    <PluginPackagePath>$(RepositoryRoot)artifacts/$(PluginShortName)_$(PluginVersion.Replace('.', '_')).lplug4</PluginPackagePath>
+
+    <DotnetCommand Condition="'$(DOTNET_HOST_PATH)' != ''">&quot;$(DOTNET_HOST_PATH)&quot;</DotnetCommand>
+    <DotnetCommand Condition="'$(DotnetCommand)' == ''">dotnet</DotnetCommand>
+    <LogiPluginToolCommand>$(DotnetCommand) logiplugintool</LogiPluginToolCommand>
+
+    <PluginServiceDataDir Condition="$([MSBuild]::IsOSPlatform('Windows'))">$(LocalAppData)/Logi/LogiPluginService/</PluginServiceDataDir>
+    <PluginServiceDataDir Condition="$([MSBuild]::IsOSPlatform('OSX'))">$(HOME)/Library/Application Support/Logi/LogiPluginService/</PluginServiceDataDir>
+    <PluginLinkPath>$(PluginServiceDataDir)Plugins/$(MSBuildProjectName).link</PluginLinkPath>
+    <LegacyPluginLinkPath>$(PluginServiceDataDir)Plugins/$(PluginShortName).link</LegacyPluginLinkPath>
+    <PluginReloadCommand Condition="$([MSBuild]::IsOSPlatform('Windows'))">start &quot;&quot; loupedeck:plugin/$(PluginShortName)/reload</PluginReloadCommand>
+    <PluginReloadCommand Condition="$([MSBuild]::IsOSPlatform('OSX'))">open loupedeck:plugin/$(PluginShortName)/reload</PluginReloadCommand>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="LogiPluginApi" ExcludeAssets="runtime;native" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../AudioSwitcher.Core/AudioSwitcher.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PluginPackageFile Include="package/**/*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="AudioSwitcherPlugin.Tests" />
+  </ItemGroup>
+
+  <Target Name="RemoveAnalyzersOfPluginApi" AfterTargets="ResolveLockFileAnalyzers">
+    <ItemGroup>
+      <Analyzer Remove="@(Analyzer)" Condition="'%(Analyzer.NuGetPackageId)' == 'StyleCop.Analyzers' Or '%(Analyzer.NuGetPackageId)' == 'Microsoft.CodeAnalysis.NetAnalyzers'" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="CopyPluginPackageFiles" AfterTargets="Build">
+    <Copy SourceFiles="@(PluginPackageFile)" DestinationFolder="$(PluginOutputRoot)%(RecursiveDir)" SkipUnchangedFiles="true" />
+    <Delete Files="$(OutDir)$(TargetName).xml" />
+  </Target>
+
+  <Target Name="LinkPluginForDevelopment" AfterTargets="CopyPluginPackageFiles" Condition="'$(Configuration)' == 'Debug' And '$(PluginServiceDataDir)' != '' And Exists('$(PluginServiceDataDir)Plugins')">
+    <Delete Files="$(LegacyPluginLinkPath)" />
+    <WriteLinesToFile File="$(PluginLinkPath)" Lines="$(PluginOutputRoot)" Overwrite="true" />
+    <Message Text="Linked $(PluginShortName) to $(PluginOutputRoot)" Importance="High" />
+    <Exec Command="$(PluginReloadCommand)" ContinueOnError="true" />
+  </Target>
+
+  <Target Name="UnlinkPlugin" AfterTargets="CoreClean">
+    <ReadLinesFromFile File="$(PluginLinkPath)" Condition="'$(Configuration)' == 'Debug' And '$(PluginServiceDataDir)' != '' And Exists('$(PluginLinkPath)')">
+      <Output TaskParameter="Lines" ItemName="LinkedPluginOutputRoot" />
+    </ReadLinesFromFile>
+    <Delete Files="$(PluginLinkPath);$(LegacyPluginLinkPath)" Condition="'@(LinkedPluginOutputRoot)' == '$(PluginOutputRoot)'" />
+    <RemoveDir Directories="$(PluginOutputRoot)" />
+  </Target>
+
+  <Target Name="PreparePluginPackage">
+    <Error Condition="'$(Configuration)' != 'Release'" Text="Package the plugin from a Release build: dotnet build src/AudioSwitcherPlugin -c Release -t:PackagePlugin" />
+    <RemoveDir Directories="$(PluginOutputRoot)" />
+  </Target>
+
+  <Target Name="PackagePlugin" DependsOnTargets="PreparePluginPackage;Build">
+    <MakeDir Directories="$([System.IO.Path]::GetDirectoryName('$(PluginPackagePath)'))" />
+    <Delete Files="$(PluginPackagePath)" />
+    <Exec Command="$(DotnetCommand) tool restore" WorkingDirectory="$(RepositoryRoot)" />
+    <Exec Command="$(LogiPluginToolCommand) pack &quot;$(PluginOutputRoot.TrimEnd('/'))&quot; &quot;$(PluginPackagePath)&quot;" WorkingDirectory="$(RepositoryRoot)" />
+    <Exec Command="$(LogiPluginToolCommand) verify &quot;$(PluginPackagePath)&quot;" WorkingDirectory="$(RepositoryRoot)" />
+    <Message Text="Plugin package: $(PluginPackagePath)" Importance="High" />
+  </Target>
+
+  <Target Name="InstallPlugin" DependsOnTargets="PackagePlugin">
+    <Exec Command="$(LogiPluginToolCommand) install &quot;$(PluginPackagePath)&quot;" WorkingDirectory="$(RepositoryRoot)" />
+  </Target>
+
+  <Target Name="UninstallPlugin">
+    <Exec Command="$(DotnetCommand) tool restore" WorkingDirectory="$(RepositoryRoot)" />
+    <Exec Command="$(LogiPluginToolCommand) uninstall $(PluginShortName)" WorkingDirectory="$(RepositoryRoot)" />
+  </Target>
+
+</Project>

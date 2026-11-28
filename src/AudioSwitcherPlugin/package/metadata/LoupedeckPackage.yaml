@@ -1,0 +1,25 @@
+type: plugin4
+name: AudioSwitcher
+displayName: Audio Switcher
+description: Switch your default audio output and input device with a button press or a dial, on Windows and macOS.
+pluginFileName: AudioSwitcherPlugin.dll
+version: 2.0.0
+author: Joel Friesecke
+copyright: Copyright © 2026 Joel Friesecke. All rights reserved.
+
+pluginFolderWin: bin
+pluginFolderMac: bin
+
+supportedDevices:
+    - LoupedeckCtFamily
+    - LoupedeckExtendedFamily
+
+pluginCapabilities:
+    - HasHapticMapping
+
+minimumLoupedeckVersion: 6.4
+
+license: Proprietary
+licenseUrl: https://github.com/joelfriesecke/Audio-Switcher/blob/main/LICENSE
+supportPageUrl: https://github.com/joelfriesecke/Audio-Switcher/issues
+homePageUrl: https://github.com/joelfriesecke/Audio-Switcher

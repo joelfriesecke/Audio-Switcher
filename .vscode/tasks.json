@@ -5,34 +5,34 @@
       "label": "Build (Debug)",
       "type": "shell",
       "command": "dotnet build -c Debug",
-      "group": "build",
+      "group": { "kind": "build", "isDefault": true },
       "problemMatcher": "$msCompile"
     },
     {
-      "label": "Build (Release)",
+      "label": "Test",
       "type": "shell",
-      "command": "dotnet build -c Release",
-      "group": "build",
+      "command": "dotnet test",
+      "group": { "kind": "test", "isDefault": true },
       "problemMatcher": "$msCompile"
     },
     {
       "label": "Package Plugin",
       "type": "shell",
-      "command": "logiplugintool pack ./bin/Release ./AudioSwitcher.lplug4",
+      "command": "dotnet build src/AudioSwitcherPlugin -c Release -t:PackagePlugin",
       "group": "none",
-      "problemMatcher": []
+      "problemMatcher": "$msCompile"
     },
     {
       "label": "Install Plugin",
       "type": "shell",
-      "command": "logiplugintool install ./AudioSwitcher.lplug4",
+      "command": "dotnet build src/AudioSwitcherPlugin -c Release -t:InstallPlugin",
       "group": "none",
       "problemMatcher": []
     },
     {
       "label": "Uninstall Plugin",
       "type": "shell",
-      "command": "logiplugintool uninstall AudioSwitcher",
+      "command": "dotnet build src/AudioSwitcherPlugin -t:UninstallPlugin",
       "group": "none",
       "problemMatcher": []
     }

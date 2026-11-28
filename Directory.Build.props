@@ -1,0 +1,26 @@
+<Project>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true' Or '$(Configuration)' == 'Release'">true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <PluginManifestPath>$(MSBuildThisFileDirectory)src/AudioSwitcherPlugin/package/metadata/LoupedeckPackage.yaml</PluginManifestPath>
+    <PluginVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(PluginManifestPath)')), '(?m)^version:\s*(\S+)').Groups[1].Value)</PluginVersion>
+    <Version>$(PluginVersion)</Version>
+    <Authors>Joel Friesecke</Authors>
+    <Product>Audio Switcher</Product>
+    <Copyright>Copyright © 2026 Joel Friesecke</Copyright>
+  </PropertyGroup>
+
+</Project>

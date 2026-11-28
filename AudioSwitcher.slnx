@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
+    <File Path="README.md" />
+    <File Path="dotnet-tools.json" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/AudioSwitcher.Core/AudioSwitcher.Core.csproj" />
+    <Project Path="src/AudioSwitcherPlugin/AudioSwitcherPlugin.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AudioSwitcher.Core.Tests/AudioSwitcher.Core.Tests.csproj" />
+    <Project Path="tests/AudioSwitcherPlugin.Tests/AudioSwitcherPlugin.Tests.csproj" />
+  </Folder>
+</Solution>
