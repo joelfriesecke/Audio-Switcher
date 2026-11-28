@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <NoWarn>$(NoWarn);CA1707</NoWarn>
+    <RepositoryRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../../'))</RepositoryRoot>
+    <LogiPluginToolVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(RepositoryRoot)dotnet-tools.json')), '"logiplugintool"\s*:\s*\{\s*"version"\s*:\s*"([^"]+)"').Groups[1].Value)</LogiPluginToolVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageDownload Include="LogiPluginTool" Version="[$(LogiPluginToolVersion)]" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/AudioSwitcherPlugin/AudioSwitcherPlugin.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <Target Name="EmbedPluginTestPaths" BeforeTargets="GetAssemblyAttributes">
+    <ItemGroup>
+      <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+        <_Parameter1>PluginPackageDirectory</_Parameter1>
+        <_Parameter2>$(RepositoryRoot)bin/$(Configuration)/</_Parameter2>
+      </AssemblyAttribute>
+      <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+        <_Parameter1>LogiPluginToolDirectory</_Parameter1>
+        <_Parameter2>$([MSBuild]::EnsureTrailingSlash($(NuGetPackageRoot)))logiplugintool/$(LogiPluginToolVersion)/tools/net10.0/any/</_Parameter2>
+      </AssemblyAttribute>
+    </ItemGroup>
+  </Target>
+
+</Project>

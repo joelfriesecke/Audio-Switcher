@@ -1,0 +1,12 @@
+displayName: Audio Switcher
+description: Haptic feedback when an Audio Switcher action switches the default audio device
+events:
+    - name: outputSwitched
+      displayName: Audio output switched
+      description: Played when an action sets the default output device
+    - name: inputSwitched
+      displayName: Audio input switched
+      description: Played when an action sets the default input device
+    - name: switchFailed
+      displayName: Audio switch failed
+      description: Played when an action could not switch the default device

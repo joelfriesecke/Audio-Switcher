@@ -1,0 +1,7 @@
+haptics:
+    outputSwitched:
+        DEFAULT: sharp_state_change
+    inputSwitched:
+        DEFAULT: sharp_state_change
+    switchFailed:
+        DEFAULT: angry_alert
